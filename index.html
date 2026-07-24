@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Inventaris Buku | Andi Offset</title>
+    <!-- Menggunakan Tailwind CSS untuk styling cepat dan modern -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Navbar -->
+    <nav class="bg-blue-800 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <i class="fas fa-book-open text-2xl"></i>
+                <h1 class="text-xl font-bold">Portal Inventaris Gramedia</h1>
+            </div>
+            <div class="text-sm bg-blue-700 px-3 py-1 rounded-full">
+                Vendor: ANDI OFFSET
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        <!-- Dashboard KPI Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow p-6 border-l-4 border-blue-500">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-blue-100 text-blue-500 mr-4">
+                        <i class="fas fa-boxes text-2xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500 font-semibold uppercase">Total Macam Buku</p>
+                        <p class="text-2xl font-bold" id="totalItems">0</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow p-6 border-l-4 border-green-500">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-green-100 text-green-500 mr-4">
+                        <i class="fas fa-shopping-cart text-2xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500 font-semibold uppercase">Total Terjual (Bulan Ini)</p>
+                        <p class="text-2xl font-bold" id="totalSold">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6 border-l-4 border-red-500">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-red-100 text-red-500 mr-4">
+                        <i class="fas fa-exclamation-triangle text-2xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500 font-semibold uppercase">Stok Kritis (< 50 EOH)</p>
+                        <p class="text-2xl font-bold text-red-600" id="lowStockItems">0</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Area Kontrol (Search) -->
+        <div class="bg-white p-4 rounded-t-lg shadow border-b border-gray-200 flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+            <h2 class="text-lg font-bold text-gray-700">Database Stok Barang</h2>
+            <div class="relative w-full md:w-1/3">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <i class="fas fa-search text-gray-400"></i>
+                </div>
+                <input type="text" id="searchInput" class="pl-10 pr-4 py-2 w-full border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Cari judul buku atau ID item...">
+            </div>
+        </div>
+
+        <!-- Tabel Data -->
+        <div class="bg-white rounded-b-lg shadow overflow-x-auto">
+            <table class="min-w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-gray-50 text-gray-600 text-sm uppercase tracking-wider">
+                        <th class="py-3 px-6 border-b">Item ID</th>
+                        <th class="py-3 px-6 border-b">Judul Buku</th>
+                        <th class="py-3 px-6 border-b text-right">Stok Awal (BOH)</th>
+                        <th class="py-3 px-6 border-b text-right">Terjual</th>
+                        <th class="py-3 px-6 border-b text-right">Stok Akhir (EOH)</th>
+                        <th class="py-3 px-6 border-b text-center">Status</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody" class="text-sm text-gray-700 divide-y divide-gray-200">
+                    <!-- Baris tabel akan diisi otomatis oleh JavaScript -->
+                </tbody>
+            </table>
+            <!-- Pesan jika pencarian tidak ditemukan -->
+            <div id="noDataMessage" class="hidden p-6 text-center text-gray-500">
+                Buku yang dicari tidak ditemukan.
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript untuk Interaktivitas -->
+    <script>
+        // Sampel data yang diambil dari Google Sheets (dibersihkan ke format angka standar)
+        const inventoryData = [
+            { id: "208400564", title: "GARDA DETAK ANTALOGI GAWAT DARURAT (SC)", boh: 5429, sold: 44, eoh: 5812 },
+            { id: "208411096", title: "SERI LEIKA ULAR TANGGA : TEMA AKTIVITAS", boh: 2078, sold: 40, eoh: 1871 },
+            { id: "208358791", title: "THE COMPLETE BOOK OF THE IELTS PREPARATION", boh: 1523, sold: 17, eoh: 1428 },
+            { id: "208406864", title: "TABEL SISTEM PERIODIK UNSUR MODERN (KECIL)", boh: 2475, sold: 4, eoh: 2355 },
+            { id: "208413252", title: "ANATOMI DAN FISIOLOGI MANUSIA", boh: 475, sold: 10, eoh: 427 },
+            { id: "208390203", title: "SERI KARAKTER BUAH ROH SUKACITA", boh: 360, sold: 28, eoh: 316 },
+            { id: "208054832", title: "DASAR BASIS DATA GRAF DAN NEO4J", boh: 46, sold: 20, eoh: 26 },
+            { id: "207677166", title: "BARTENDING DAN MIXOLOGY", boh: 68, sold: 15, eoh: 53 },
+            { id: "208154261", title: "METODE PENELITIAN KUANTITATIF", boh: 53, sold: 7, eoh: 46 },
+            { id: "208203381", title: "PENGANTAR TEOLOGI SISTEMATIKA", boh: 33, sold: 7, eoh: 25 },
+            { id: "204415948", title: "MANAJEMEN KAPAL NIAGA: TEORI & APLIKASI", boh: 11, sold: 5, eoh: 6 },
+            { id: "208001487", title: "PANDUAN UTAMA DALAM MERACIK KHOTBAH", boh: 12, sold: 6, eoh: 16 }
+        ];
+
+        // Format angka ke format ribuan Indonesia
+        const formatNumber = (num) => new Intl.NumberFormat('id-ID').format(num);
+
+        // Fungsi untuk me-render tabel dan update dashboard
+        function renderTable(data) {
+            const tableBody = document.getElementById('tableBody');
+            const noDataMessage = document.getElementById('noDataMessage');
+            tableBody.innerHTML = '';
+
+            let totalSold = 0;
+            let lowStockCount = 0;
+
+            if (data.length === 0) {
+                noDataMessage.classList.remove('hidden');
+            } else {
+                noDataMessage.classList.add('hidden');
+                
+                data.forEach(item => {
+                    // Kalkulasi Dashboard
+                    totalSold += item.sold;
+                    if (item.eoh < 50) lowStockCount++;
+
+                    // Penentuan Status Label
+                    let statusHtml = '';
+                    if (item.eoh < 50) {
+                        statusHtml = `<span class="px-2 py-1 bg-red-100 text-red-700 text-xs font-bold rounded-full">Kritis</span>`;
+                    } else if (item.eoh < 500) {
+                        statusHtml = `<span class="px-2 py-1 bg-yellow-100 text-yellow-700 text-xs font-bold rounded-full">Menipis</span>`;
+                    } else {
+                        statusHtml = `<span class="px-2 py-1 bg-green-100 text-green-700 text-xs font-bold rounded-full">Aman</span>`;
+                    }
+
+                    // Pembuatan Baris Tabel
+                    const row = `
+                        <tr class="hover:bg-blue-50 transition duration-150">
+                            <td class="py-3 px-6 border-b font-mono text-gray-500">${item.id}</td>
+                            <td class="py-3 px-6 border-b font-semibold text-gray-800">${item.title}</td>
+                            <td class="py-3 px-6 border-b text-right">${formatNumber(item.boh)}</td>
+                            <td class="py-3 px-6 border-b text-right text-blue-600 font-bold">${formatNumber(item.sold)}</td>
+                            <td class="py-3 px-6 border-b text-right font-bold">${formatNumber(item.eoh)}</td>
+                            <td class="py-3 px-6 border-b text-center">${statusHtml}</td>
+                        </tr>
+                    `;
+                    tableBody.innerHTML += row;
+                });
+            }
+
+            // Update Dashboard Angka
+            document.getElementById('totalItems').innerText = formatNumber(data.length);
+            document.getElementById('totalSold').innerText = formatNumber(totalSold);
+            document.getElementById('lowStockItems').innerText = formatNumber(lowStockCount);
+        }
+
+        // Fitur Live Search
+        document.getElementById('searchInput').addEventListener('keyup', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            
+            const filteredData = inventoryData.filter(item => {
+                return item.title.toLowerCase().includes(searchTerm) || 
+                       item.id.includes(searchTerm);
+            });
+            
+            renderTable(filteredData);
+        });
+
+        // Jalankan render tabel saat halaman pertama kali dibuka
+        renderTable(inventoryData);
+    </script>
+</body>
+</html>
