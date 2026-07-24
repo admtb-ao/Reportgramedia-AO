@@ -3,29 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Sempurna | Gramedia - Andi Offset</title>
+    <title>StokMaster Pro (Dual Sheet) | Gramedia</title>
     
-    <!-- Libraries -->
+    <!-- Libraries Terlengkap -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <!-- PapaParse untuk fetch CSV -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
-    <!-- SheetJS untuk Export Excel (Format Asli) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <!-- Chart.js untuk Diagram -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
         body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
         
-        /* Spreadsheet Grid Styles */
-        .spreadsheet-container { max-height: 400px; overflow: auto; background: white; border: 1px solid #d1d5db; }
-        .spreadsheet-table { border-collapse: collapse; min-w-full; font-family: Arial, sans-serif; font-size: 13px; }
-        .spreadsheet-table th, .spreadsheet-table td { border: 1px solid #e5e7eb; padding: 4px 8px; white-space: nowrap; }
-        .spreadsheet-table .row-num { background-color: #f9fafb; color: #6b7280; text-align: center; font-weight: bold; position: sticky; left: 0; border-right: 2px solid #d1d5db; width: 40px;}
+        /* Gaya Tampilan Mentah mirip Google Sheets */
+        .sheet-container { max-height: 350px; overflow: auto; background: white; border: 1px solid #d1d5db; }
+        .sheet-table { border-collapse: collapse; min-w-full; font-family: Arial, sans-serif; font-size: 13px; }
+        .sheet-table th, .sheet-table td { border: 1px solid #e5e7eb; padding: 4px 8px; white-space: nowrap; }
+        .sheet-table .row-num { background-color: #f8fafc; color: #64748b; text-align: center; font-weight: bold; position: sticky; left: 0; border-right: 2px solid #cbd5e1; width: 40px;}
+        .sheet-table .col-letter { background-color: #f8fafc; color: #64748b; text-align: center; font-weight: bold; position: sticky; top: 0; border-bottom: 2px solid #cbd5e1;}
         
-        /* Scrollbar */
+        /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: #f1f1f1; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
@@ -35,339 +32,410 @@
 <body class="text-gray-800">
 
     <!-- Top Navigation -->
-    <nav class="bg-blue-900 text-white shadow-lg sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-4">
+    <nav class="bg-blue-900 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
             <div class="flex items-center space-x-3">
-                <i class="fas fa-chart-line text-2xl text-blue-300"></i>
-                <h1 class="text-xl font-bold tracking-wide">Dashboard <span class="font-light text-blue-300">Sempurna</span></h1>
+                <i class="fas fa-boxes text-2xl text-blue-300"></i>
+                <h1 class="text-xl font-bold tracking-wide">StokMaster <span class="font-light text-blue-300">Perfect</span></h1>
             </div>
             
-            <div class="flex space-x-2">
-                <a href="https://docs.google.com/spreadsheets/d/1w5mvbBtPe8hgw-eu6MinYbOalU-vndW4Qkr4XBGE9N8/edit?usp=drive_link" target="_blank" class="bg-blue-700 hover:bg-blue-600 px-3 py-2 rounded text-sm font-semibold transition flex items-center shadow-sm">
-                    <i class="fas fa-external-link-alt mr-2"></i> Buka GSheet Asli
-                </a>
-                <button onclick="downloadExactExcel()" class="bg-green-600 hover:bg-green-500 px-3 py-2 rounded text-sm font-semibold transition flex items-center shadow-sm">
-                    <i class="fas fa-file-excel mr-2"></i> Unduh Excel Asli
+            <div class="relative overflow-hidden inline-block">
+                <button class="bg-green-500 hover:bg-green-400 px-4 py-2 rounded text-sm font-bold transition flex items-center shadow-sm text-gray-900">
+                    <i class="fas fa-file-excel mr-2"></i> Upload File Excel (.xlsx)
                 </button>
-                <button onclick="loadData()" class="bg-blue-500 hover:bg-blue-400 px-3 py-2 rounded text-sm font-semibold transition flex items-center shadow-sm">
-                    <i class="fas fa-sync-alt mr-2"></i> Sinkronisasi
-                </button>
+                <input type="file" id="fileUpload" accept=".xlsx, .xls, .csv" onchange="handleFileUpload(event)" class="absolute left-0 top-0 opacity-0 cursor-pointer h-full w-full">
             </div>
         </div>
     </nav>
 
-    <div class="max-w-7xl mx-auto px-4 py-6 space-y-8">
+    <!-- Halaman Pembuka (Sebelum Upload) -->
+    <div id="welcomeScreen" class="max-w-3xl mx-auto mt-20 p-8 bg-white rounded-2xl shadow border text-center">
+        <i class="fas fa-file-upload text-6xl text-blue-500 mb-6 block"></i>
+        <h2 class="text-2xl font-bold mb-4">Mari Kita Analisis 2 Sheet Sekaligus!</h2>
+        <p class="text-gray-600 mb-6">Karena dokumenmu memiliki Sheet Master dan Sheet Detail Toko, ikuti langkah ini untuk hasil 100% akurat:</p>
+        <ol class="text-left bg-blue-50 p-6 rounded-lg text-sm text-blue-900 space-y-3 mb-6 inline-block">
+            <li>1. Buka Google Sheets aslimu.</li>
+            <li>2. Klik <b>File > Download > Microsoft Excel (.xlsx)</b>.</li>
+            <li>3. Klik tombol hijau <b>Upload File Excel</b> di pojok kanan atas web ini, dan pilih file yang baru didownload.</li>
+        </ol>
+    </div>
+
+    <!-- Tampilan Utama (Setelah Upload) -->
+    <div id="mainDashboard" class="max-w-7xl mx-auto px-4 py-6 space-y-8 hidden">
         
-        <!-- BAGIAN 1: VIEW SPREADSHEET ASLI -->
-        <section class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-            <div class="bg-gray-50 border-b border-gray-200 p-4">
-                <h2 class="font-bold text-gray-700"><i class="fas fa-table text-blue-600 mr-2"></i>Tampilan Data Mentah (Raw Spreadsheet)</h2>
-                <p class="text-xs text-gray-500 mt-1">Menampilkan struktur data sama persis dengan Google Sheets sumber.</p>
+        <!-- BAGIAN 1: VIEW SPREADSHEET ASLI (RAW DATA) -->
+        <section class="bg-white rounded-xl shadow border border-gray-200 overflow-hidden">
+            <div class="bg-gray-800 text-white p-3 flex justify-between items-center">
+                <h2 class="font-bold text-sm"><i class="fas fa-table text-yellow-400 mr-2"></i>Tampilan Spreadsheet Asli (Utuh)</h2>
+                <button onclick="downloadAllSheets()" class="bg-gray-700 hover:bg-gray-600 px-3 py-1 rounded text-xs font-bold transition">
+                    <i class="fas fa-download mr-1"></i> Unduh Ulang Excel
+                </button>
             </div>
-            <div class="spreadsheet-container" id="rawSheetContainer">
-                <table class="spreadsheet-table" id="rawTable">
-                    <!-- Tabel mentah dimuat via JS -->
+            <!-- Tabs 2 Sheet -->
+            <div class="flex border-b border-gray-200 bg-gray-50 text-sm font-semibold">
+                <button id="tabSheet1" onclick="switchRawTab(1)" class="px-6 py-2 border-b-2 border-blue-600 text-blue-600">Sheet 1 (Master Stok)</button>
+                <button id="tabSheet2" onclick="switchRawTab(2)" class="px-6 py-2 text-gray-500 hover:text-blue-500">Sheet 2 (Detail per Toko)</button>
+            </div>
+            
+            <div class="sheet-container" id="rawContainer1">
+                <table class="sheet-table" id="rawTable1"></table>
+            </div>
+            <div class="sheet-container hidden" id="rawContainer2">
+                <table class="sheet-table" id="rawTable2"></table>
+            </div>
+        </section>
+
+        <!-- BAGIAN 2: GRAFIK & ANALISIS (AKURAT!) -->
+        <section>
+            <h2 class="text-xl font-bold text-gray-800 mb-4"><i class="fas fa-chart-bar text-blue-600 mr-2"></i>Analisis Performa (Angka Kurung = Terjual)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Insight Card -->
+                <div class="md:col-span-1 space-y-4">
+                    <div class="bg-white p-5 rounded-xl shadow border-l-4 border-l-blue-500">
+                        <p class="text-xs text-gray-500 uppercase font-bold">Stok Awal Total (BOH)</p>
+                        <h3 class="text-3xl font-bold" id="stat-boh">0</h3>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl shadow border-l-4 border-l-green-500 relative overflow-hidden">
+                        <p class="text-xs text-gray-500 uppercase font-bold">Total Buku Terjual</p>
+                        <h3 class="text-3xl font-bold text-green-600" id="stat-sold">0</h3>
+                        <i class="fas fa-shopping-cart absolute right-4 bottom-4 text-4xl text-green-100"></i>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl shadow border-l-4 border-l-yellow-500">
+                        <p class="text-xs text-gray-500 uppercase font-bold">Sisa Gudang (EOH)</p>
+                        <h3 class="text-3xl font-bold" id="stat-eoh">0</h3>
+                    </div>
+                </div>
+                <!-- Grafik -->
+                <div class="md:col-span-2 bg-white p-5 rounded-xl shadow border">
+                    <h4 class="text-sm font-bold text-gray-600 mb-4 text-center">Top 5 Buku Terlaris (Berdasarkan Nilai Minus Terbesar)</h4>
+                    <div class="h-64 relative"><canvas id="barChart"></canvas></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BAGIAN 3: ALAT PENCARIAN & DETAIL TOKO -->
+        <section class="bg-white rounded-xl shadow border overflow-hidden">
+            <div class="bg-blue-50 p-4 border-b flex justify-between items-center">
+                <h2 class="font-bold text-blue-900"><i class="fas fa-search mr-2"></i>Pencarian Item Terpadu</h2>
+                <input type="text" id="searchInput" onkeyup="filterTools()" class="px-4 py-2 w-72 border rounded shadow-inner text-sm focus:outline-blue-500" placeholder="Ketik Judul atau ID Buku...">
+            </div>
+            
+            <div class="overflow-auto max-h-[400px]">
+                <table class="min-w-full text-left">
+                    <thead class="bg-gray-100 sticky top-0 shadow-sm text-xs uppercase text-gray-600">
+                        <tr>
+                            <th class="py-3 px-4">Item ID</th>
+                            <th class="py-3 px-4 min-w-[250px]">Judul Buku</th>
+                            <th class="py-3 px-4 text-right">Terjual</th>
+                            <th class="py-3 px-4 text-right">Sisa Stok</th>
+                            <th class="py-3 px-4 text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="toolsTableBody" class="text-sm divide-y divide-gray-200">
+                        <!-- Diisi via JS -->
+                    </tbody>
                 </table>
             </div>
         </section>
+    </div>
 
-        <!-- BAGIAN 2: ANALISIS & DIAGRAM -->
-        <section>
-            <h2 class="text-2xl font-bold text-gray-800 mb-4"><i class="fas fa-chart-pie text-blue-600 mr-2"></i>Analisis & Insight Bisnis</h2>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <!-- MODAL DETAIL TOKO (Fitur Unggulan) -->
+    <div id="itemModal" class="fixed inset-0 bg-gray-900 bg-opacity-75 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl">
+            <div class="bg-blue-900 text-white p-4 rounded-t-xl flex justify-between items-center">
+                <div>
+                    <h3 id="modalTitle" class="font-bold text-lg leading-tight">Detail Item</h3>
+                    <p id="modalId" class="text-xs text-blue-200 font-mono"></p>
+                </div>
+                <button onclick="closeModal()" class="text-white hover:text-red-400 text-2xl leading-none">&times;</button>
+            </div>
+            
+            <div class="p-6 overflow-y-auto bg-gray-50 flex-grow">
+                <div class="flex justify-between items-center mb-4">
+                    <h4 class="font-bold text-gray-700 border-l-4 border-blue-500 pl-2">Ketersediaan Per Cabang / Toko</h4>
+                    <button id="btnExportDetail" class="bg-green-600 text-white px-3 py-1.5 rounded text-sm font-bold shadow hover:bg-green-500 transition">
+                        <i class="fas fa-file-excel mr-1"></i> Export Excel Toko Ini
+                    </button>
+                </div>
                 
-                <!-- Kotak Insight (Kiri) -->
-                <div class="md:col-span-1 space-y-4">
-                    <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 border-l-4 border-l-blue-500">
-                        <p class="text-sm text-gray-500 font-semibold mb-1">Total Buku Beredar (BOH)</p>
-                        <h3 class="text-3xl font-bold text-gray-800" id="stat-boh">0</h3>
-                    </div>
-                    <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 border-l-4 border-l-green-500">
-                        <p class="text-sm text-gray-500 font-semibold mb-1">Total Terjual Bulan Ini</p>
-                        <h3 class="text-3xl font-bold text-green-600" id="stat-sold">0</h3>
-                    </div>
-                    <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 border-l-4 border-l-red-500">
-                        <p class="text-sm text-gray-500 font-semibold mb-1">Total Stok Akhir (EOH)</p>
-                        <h3 class="text-3xl font-bold text-gray-800" id="stat-eoh">0</h3>
-                    </div>
-                    
-                    <div class="bg-blue-50 p-5 rounded-xl border border-blue-100 text-sm text-blue-900">
-                        <h4 class="font-bold mb-2"><i class="fas fa-lightbulb text-yellow-500 mr-2"></i>Kesimpulan Singkat:</h4>
-                        <ul class="list-disc pl-5 space-y-1" id="insight-text">
-                            <li>Memuat analisis data...</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <!-- Grafik Kanan -->
-                <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 h-72">
-                        <h4 class="text-sm font-bold text-gray-600 mb-4 text-center">Top 5 Buku Terlaris</h4>
-                        <div class="h-56 relative"><canvas id="barChart"></canvas></div>
-                    </div>
-                    <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 h-72">
-                        <h4 class="text-sm font-bold text-gray-600 mb-4 text-center">Kesehatan Stok (Aman vs Kritis)</h4>
-                        <div class="h-56 relative flex justify-center"><canvas id="pieChart"></canvas></div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- BAGIAN 3: STOK MASTER PRO (PENCARIAN) -->
-        <section class="bg-white rounded-xl shadow-sm border border-gray-200">
-            <div class="bg-gray-800 text-white p-4 rounded-t-xl flex justify-between items-center">
-                <h2 class="font-bold"><i class="fas fa-box-open text-yellow-400 mr-2"></i>StokMaster Pro - Alat Pencarian</h2>
-            </div>
-            <div class="p-5">
-                <div class="flex flex-col md:flex-row gap-6 mb-6">
-                    <!-- Manual Search -->
-                    <div class="flex-1 bg-gray-50 p-4 rounded-lg border border-gray-200">
-                        <label class="block text-sm font-bold text-gray-700 mb-2"><i class="fas fa-search mr-1"></i> Pencarian Cepat</label>
-                        <input type="text" id="searchInput" onkeyup="filterTools()" class="w-full px-4 py-2 border rounded focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Ketik Judul atau ID...">
-                    </div>
-                    <!-- Bulk Search -->
-                    <div class="flex-1 bg-gray-50 p-4 rounded-lg border border-gray-200">
-                        <label class="block text-sm font-bold text-gray-700 mb-2"><i class="fas fa-list mr-1"></i> Cek Masal (Pisahkan dgn enter)</label>
-                        <div class="flex gap-2">
-                            <textarea id="bulkInput" rows="1" class="w-full px-4 py-2 border rounded focus:ring-2 focus:ring-blue-500 outline-none resize-none" placeholder="Paste Item ID di sini..."></textarea>
-                            <button onclick="filterTools()" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 font-bold">Cari</button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="overflow-auto max-h-[400px]">
-                    <table class="min-w-full text-left border-collapse">
-                        <thead class="bg-blue-50 sticky top-0">
-                            <tr class="text-xs uppercase tracking-wider text-gray-600">
-                                <th class="py-3 px-4 border-b">ID</th>
-                                <th class="py-3 px-4 border-b min-w-[200px]">Judul</th>
-                                <th class="py-3 px-4 border-b text-right">Terjual</th>
-                                <th class="py-3 px-4 border-b text-right">Sisa (EOH)</th>
-                                <th class="py-3 px-4 border-b text-center">Status</th>
-                            </tr>
-                        </thead>
-                        <tbody id="toolsTableBody" class="text-sm divide-y divide-gray-200">
-                            <!-- Diisi via JS -->
-                        </tbody>
+                <div class="bg-white border rounded shadow-sm overflow-x-auto">
+                    <table class="min-w-full text-left text-sm" id="modalTable">
+                        <!-- Tabel Toko dinamis diisi di sini -->
                     </table>
                 </div>
             </div>
-        </section>
-
+        </div>
     </div>
 
-    <!-- PUSAT LOGIKA JAVASCRIPT -->
     <script>
-        const sheetId = '1w5mvbBtPe8hgw-eu6MinYbOalU-vndW4Qkr4XBGE9N8';
-        const csvUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv`;
-
-        let rawMatrix = [];      // Array 2D mentah untuk fitur View Asli & Unduh Asli
-        let parsedData = [];     // Array Object bersih untuk Analisis & Alat Pencarian
+        // Data Storage
+        let fullWorkbook = null;
+        let rawSheet1 = [];
+        let rawSheet2 = [];
+        
+        let parsedMaster = [];      // Array Object Data Master
+        let detailHeaders = [];     // Header Sheet 2
+        let detailRows = [];        // Baris data Sheet 2
+        let detailIdColIndex = -1;  // Posisi kolom Item ID di Sheet 2
         let barChartInst = null;
-        let pieChartInst = null;
 
         const formatNum = (num) => new Intl.NumberFormat('id-ID').format(num);
-        
-        function cleanNum(val) {
-            if(!val) return 0;
+
+        // FUNGSI BACA ANGKA AKUNTANSI: (44,00) menjadi nilai absolut -44 atau 44 tergantung kebutuhan
+        function parseAccountingAbs(val) {
+            if (!val) return 0;
             let str = val.toString().trim();
-            let isNeg = false;
-            if(str.startsWith('(') && str.endsWith(')')) { isNeg = true; str = str.slice(1,-1); }
-            str = str.replace(/\./g, '').replace(/,/g, '.');
-            let n = parseFloat(str);
-            return isNaN(n) ? 0 : (isNeg ? -n : n);
-        }
-
-        // 1. FUNGSI UTAMA: Ambil Data
-        function loadData() {
-            Papa.parse(csvUrl, {
-                download: true,
-                header: false,
-                complete: function(results) {
-                    rawMatrix = results.data;
-                    renderRawSpreadsheet();
-                    processDataForAnalytics();
-                },
-                error: function() {
-                    alert("Gagal mengambil data dari Google Sheets. Pastikan akses dibagikan ke 'Anyone with the link'.");
-                }
-            });
-        }
-
-        // 2. TAMPILAN RAW SPREADSHEET
-        function renderRawSpreadsheet() {
-            const tbody = document.getElementById('rawTable');
-            let html = '';
+            if (str === '') return 0;
             
-            // Header Kolom A, B, C...
-            html += '<tr><th class="row-num"></th>';
+            // Bersihkan teks, koma, titik
+            str = str.replace(/[^\d,.-]/g, '');
+            if (str.includes('.') && str.includes(',')) str = str.replace(/\./g, '').replace(',', '.');
+            else if (str.includes(',')) str = str.replace(',', '.'); // asumsikan koma adalah desimal
+            
+            let num = parseFloat(str);
+            return isNaN(num) ? 0 : Math.abs(num); // MENGAMBIL ABSOLUT (yg minus jadi positif agar grafiknya tinggi)
+        }
+
+        // FUNGSI BACA ANGKA BIASA (Stok BOH/EOH)
+        function parseStandardNum(val) {
+            if (!val) return 0;
+            let str = val.toString().trim();
+            let isNeg = str.includes('(') || str.includes('-');
+            str = str.replace(/[^\d,.]/g, '');
+            if (str.includes('.') && str.includes(',')) str = str.replace(/\./g, '').replace(',', '.');
+            else if (str.includes(',')) str = str.replace(',', '.'); 
+            let num = parseFloat(str);
+            return isNaN(num) ? 0 : (isNeg ? -num : num);
+        }
+
+        // KETIKA FILE EXCEL DIUPLOAD
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const data = new Uint8Array(e.target.result);
+                fullWorkbook = XLSX.read(data, {type: 'array'});
+                
+                const sheetNames = fullWorkbook.SheetNames;
+                
+                // Ambil Sheet 1 (Master)
+                rawSheet1 = XLSX.utils.sheet_to_json(fullWorkbook.Sheets[sheetNames[0]], {header: 1, defval: ""});
+                // Ambil Sheet 2 (Toko) jika ada
+                if(sheetNames.length > 1) {
+                    rawSheet2 = XLSX.utils.sheet_to_json(fullWorkbook.Sheets[sheetNames[1]], {header: 1, defval: ""});
+                    document.getElementById('tabSheet2').style.display = 'inline-block';
+                } else {
+                    document.getElementById('tabSheet2').style.display = 'none';
+                }
+
+                // Ganti Layar
+                document.getElementById('welcomeScreen').classList.add('hidden');
+                document.getElementById('mainDashboard').classList.remove('hidden');
+
+                renderRawSheet('rawTable1', rawSheet1);
+                if(rawSheet2.length > 0) renderRawSheet('rawTable2', rawSheet2);
+
+                processMasterData();
+                processDetailData();
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // 1. TAMPILAN SHEET MENTAH (RAW)
+        function renderRawSheet(tableId, rawMatrix) {
+            const tbody = document.getElementById(tableId);
+            let html = '<tr><th class="col-letter"></th>';
             let maxCols = 0;
             rawMatrix.forEach(r => { if(r.length > maxCols) maxCols = r.length; });
-            for(let i=0; i<maxCols; i++) {
-                html += `<th class="bg-gray-100 text-gray-500 font-normal border">${String.fromCharCode(65 + i)}</th>`; // A, B, C, D...
-            }
+            for(let i=0; i<maxCols; i++) html += `<th class="col-letter">${String.fromCharCode(65 + (i%26))}</th>`;
             html += '</tr>';
 
-            // Isi baris
             rawMatrix.forEach((row, index) => {
                 html += `<tr><td class="row-num">${index + 1}</td>`;
                 for(let i=0; i<maxCols; i++) {
                     let cellVal = row[i] || '';
-                    // Deteksi jika cell ini adalah header utama agar ditebalkan
-                    let style = '';
-                    if (cellVal.toLowerCase() === 'item id' || cellVal.toLowerCase() === 'judul') style = 'font-weight:bold; background:#eef2ff;';
-                    html += `<td style="${style}">${cellVal}</td>`;
+                    let bold = (cellVal.toString().toLowerCase().includes('item id') || cellVal.toString().toLowerCase().includes('judul')) ? 'font-weight:bold; background:#e0f2fe;' : '';
+                    html += `<td style="${bold}">${cellVal}</td>`;
                 }
                 html += '</tr>';
             });
             tbody.innerHTML = html;
         }
 
-        // 3. EXPORT EXCEL FORMAT ASLI
-        function downloadExactExcel() {
-            if(rawMatrix.length === 0) { alert("Data belum dimuat."); return; }
-            const ws = XLSX.utils.aoa_to_sheet(rawMatrix); // aoa = Array of Arrays (menjaga format baris kosong dll)
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, "Raw Data");
-            XLSX.writeFile(wb, `Raw_Stock_Format_Asli.xlsx`);
+        function switchRawTab(tabNum) {
+            document.getElementById('rawContainer1').classList.toggle('hidden', tabNum !== 1);
+            document.getElementById('rawContainer2').classList.toggle('hidden', tabNum !== 2);
+            document.getElementById('tabSheet1').className = tabNum === 1 ? "px-6 py-2 border-b-2 border-blue-600 text-blue-600" : "px-6 py-2 text-gray-500 hover:text-blue-500";
+            document.getElementById('tabSheet2').className = tabNum === 2 ? "px-6 py-2 border-b-2 border-blue-600 text-blue-600" : "px-6 py-2 text-gray-500 hover:text-blue-500";
         }
 
-        // 4. PEMROSESAN DATA UNTUK ANALISIS & TOOLS
-        function processDataForAnalytics() {
-            let headerIdx = -1;
-            let headers = [];
-            
-            for (let i = 0; i < Math.min(20, rawMatrix.length); i++) {
-                const rowStr = rawMatrix[i].join("").toLowerCase();
-                if (rowStr.includes("item id") && rowStr.includes("judul")) {
-                    headerIdx = i; headers = rawMatrix[i].map(h => h.toString().trim().toLowerCase()); break;
+        // 2. OLAH DATA MASTER & GRAFIK (MEMPERBAIKI LOGIKA MINUS = LAKU)
+        function processMasterData() {
+            let headerIdx = -1; let headers = [];
+            for (let i = 0; i < Math.min(20, rawSheet1.length); i++) {
+                const rStr = rawSheet1[i].join("").toLowerCase();
+                if (rStr.includes("item id") && rStr.includes("judul")) {
+                    headerIdx = i; headers = rawSheet1[i].map(h => h.toString().trim().toLowerCase()); break;
                 }
             }
-            
             if(headerIdx === -1) return;
 
             const idIdx = headers.findIndex(h => h === 'item id');
             const titleIdx = headers.findIndex(h => h === 'judul');
             const bohIdx = headers.findIndex(h => h === 'boh');
             const soldIdx = headers.findIndex(h => h.includes('sold') || h.includes('terjual'));
-            const eohIdx = headers.findIndex(h => h.includes('eoh') || h.includes('stok akhir'));
+            const eohIdx = headers.findIndex(h => h.includes('eoh') || h.includes('akhir'));
 
-            parsedData = [];
+            parsedMaster = [];
             let sumBoh = 0, sumSold = 0, sumEoh = 0;
-            let statusCount = { aman: 0, menipis: 0, kosong: 0 };
 
-            for (let i = headerIdx + 1; i < rawMatrix.length; i++) {
-                const row = rawMatrix[i];
+            for (let i = headerIdx + 1; i < rawSheet1.length; i++) {
+                const row = rawSheet1[i];
                 if (row[idIdx] && row[idIdx].trim() !== '') {
-                    let eoh = cleanNum(row[eohIdx]);
-                    let sold = cleanNum(row[soldIdx]);
-                    let boh = cleanNum(row[bohIdx]);
+                    // Logika Baru: SOLD = Absolut (Minus terbesar jadi penjualan terbanyak)
+                    let sold = parseAccountingAbs(row[soldIdx]); 
+                    let boh = parseStandardNum(row[bohIdx]);
+                    let eoh = parseStandardNum(row[eohIdx]);
                     
-                    parsedData.push({
-                        id: row[idIdx].trim(),
-                        title: row[titleIdx] || '-',
-                        boh: boh, sold: sold, eoh: eoh
-                    });
-
+                    parsedMaster.push({ id: row[idIdx].trim(), title: row[titleIdx] || '-', boh, sold, eoh });
                     sumBoh += boh; sumSold += sold; sumEoh += eoh;
-                    
-                    if(eoh <= 0) statusCount.kosong++;
-                    else if(eoh < 50) statusCount.menipis++;
-                    else statusCount.aman++;
                 }
             }
 
-            // Update Angka Insight
             document.getElementById('stat-boh').innerText = formatNum(sumBoh);
             document.getElementById('stat-sold').innerText = formatNum(sumSold);
             document.getElementById('stat-eoh').innerText = formatNum(sumEoh);
 
-            // Buat Analisis Teks
-            const bestSeller = [...parsedData].sort((a,b) => b.sold - a.sold)[0];
-            const persentaseKritis = (((statusCount.kosong + statusCount.menipis) / parsedData.length) * 100).toFixed(1);
+            // Render Chart Berdasarkan Penjualan Tertinggi (Angka minus terbesar)
+            const top5 = [...parsedMaster].sort((a,b) => b.sold - a.sold).slice(0, 5);
             
-            document.getElementById('insight-text').innerHTML = `
-                <li>Buku terlaris bulan ini adalah <b>${bestSeller.title}</b> (${formatNum(bestSeller.sold)} eksemplar).</li>
-                <li>Terdapat <b class="text-red-600">${persentaseKritis}%</b> dari total varian buku yang stoknya kritis atau kosong.</li>
-                <li>Rasio penjualan vs stok awal adalah <b class="text-green-600">${((sumSold / sumBoh)*100).toFixed(1)}%</b>.</li>
-            `;
-
-            drawCharts(statusCount);
-            renderToolsTable(parsedData); // Render tabel pencarian
-        }
-
-        // 5. MENGGAMBAR DIAGRAM (Chart.js)
-        function drawCharts(status) {
-            // Sort untuk top 5
-            const top5 = [...parsedData].sort((a,b) => b.sold - a.sold).slice(0, 5);
-            const labelsBar = top5.map(d => d.title.length > 20 ? d.title.substring(0,20)+'...' : d.title);
-            const dataBar = top5.map(d => d.sold);
-
             if(barChartInst) barChartInst.destroy();
             barChartInst = new Chart(document.getElementById('barChart'), {
                 type: 'bar',
                 data: {
-                    labels: labelsBar,
-                    datasets: [{ label: 'Terjual', data: dataBar, backgroundColor: '#3b82f6', borderRadius: 4 }]
-                },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
-            });
-
-            if(pieChartInst) pieChartInst.destroy();
-            pieChartInst = new Chart(document.getElementById('pieChart'), {
-                type: 'doughnut',
-                data: {
-                    labels: ['Aman (>50)', 'Menipis (<50)', 'Kosong (0)'],
-                    datasets: [{ data: [status.aman, status.menipis, status.kosong], backgroundColor: ['#22c55e', '#eab308', '#ef4444'] }]
+                    labels: top5.map(d => d.title.length > 15 ? d.title.substring(0,15)+'...' : d.title),
+                    datasets: [{ label: 'Buku Terjual', data: top5.map(d => d.sold), backgroundColor: '#22c55e', borderRadius: 4 }]
                 },
                 options: { responsive: true, maintainAspectRatio: false }
             });
+
+            renderToolsTable(parsedMaster);
         }
 
-        // 6. STOK MASTER TOOLS (Tabel Pencarian Bawah)
-        function renderToolsTable(dataToShow) {
+        // 3. OLAH DATA SHEET 2 (DETAIL TOKO)
+        function processDetailData() {
+            detailHeaders = []; detailRows = []; detailIdColIndex = -1;
+            if(!rawSheet2 || rawSheet2.length === 0) return;
+
+            for (let i = 0; i < Math.min(20, rawSheet2.length); i++) {
+                const rStr = rawSheet2[i].join("").toLowerCase();
+                if (rStr.includes("item id") || rStr.includes("kode") || rStr.includes("judul")) {
+                    detailHeaders = rawSheet2[i].map(h => h ? h.toString().trim() : '');
+                    for(let c=0; c<detailHeaders.length; c++) {
+                        if(detailHeaders[c].toLowerCase().includes("item id") || detailHeaders[c].toLowerCase() === "id") {
+                            detailIdColIndex = c; break;
+                        }
+                    }
+                    detailRows = rawSheet2.slice(i+1); // Ambil semua baris di bawah header
+                    break;
+                }
+            }
+        }
+
+        // 4. ALAT PENCARIAN & MODAL
+        function renderToolsTable(data) {
             const tbody = document.getElementById('toolsTableBody');
             let html = '';
+            const limit = Math.min(data.length, 100); 
             
-            const limit = Math.min(dataToShow.length, 100); // Batasi 100 agar ringan di scroll
             for(let i=0; i<limit; i++) {
-                const item = dataToShow[i];
-                let statusBadge = item.eoh <= 0 ? '<span class="bg-red-100 text-red-700 px-2 py-1 rounded text-xs font-bold">Kosong</span>' : 
-                                 (item.eoh < 50 ? '<span class="bg-yellow-100 text-yellow-700 px-2 py-1 rounded text-xs font-bold">Kritis</span>' : 
-                                 '<span class="bg-green-100 text-green-700 px-2 py-1 rounded text-xs font-bold">Aman</span>');
-                
+                const item = data[i];
                 html += `
-                    <tr class="hover:bg-gray-50">
-                        <td class="py-2 px-4 text-xs font-mono text-gray-500">${item.id}</td>
-                        <td class="py-2 px-4 font-semibold text-gray-800 text-xs">${item.title}</td>
-                        <td class="py-2 px-4 text-right font-bold text-blue-600">${formatNum(item.sold)}</td>
-                        <td class="py-2 px-4 text-right font-bold">${formatNum(item.eoh)}</td>
-                        <td class="py-2 px-4 text-center">${statusBadge}</td>
+                    <tr class="hover:bg-blue-50 transition">
+                        <td class="py-3 px-4 text-xs font-mono text-gray-500">${item.id}</td>
+                        <td class="py-3 px-4 font-semibold text-gray-800 text-sm">${item.title}</td>
+                        <td class="py-3 px-4 text-right font-bold text-green-600">${formatNum(item.sold)}</td>
+                        <td class="py-3 px-4 text-right font-bold">${formatNum(item.eoh)}</td>
+                        <td class="py-3 px-4 text-center">
+                            <button onclick="openDetail('${item.id}', '${item.title.replace(/'/g, "\\'")}')" class="bg-blue-100 hover:bg-blue-200 text-blue-700 px-3 py-1 rounded text-xs font-bold transition">
+                                Lihat Detail Toko
+                            </button>
+                        </td>
                     </tr>
                 `;
             }
-            if(dataToShow.length > 100) html += `<tr><td colspan="5" class="text-center py-2 text-gray-400 text-xs italic">Menampilkan 100 hasil pertama...</td></tr>`;
             tbody.innerHTML = html;
         }
 
         function filterTools() {
-            const manualQ = document.getElementById('searchInput').value.toLowerCase();
-            const bulkText = document.getElementById('bulkInput').value.trim();
-            
-            let filtered = parsedData;
-
-            if (bulkText) {
-                const ids = bulkText.split(/[\n,]+/).map(i => i.trim().toLowerCase()).filter(i => i);
-                filtered = filtered.filter(i => ids.includes(i.id.toLowerCase()));
-            } else if (manualQ) {
-                filtered = filtered.filter(i => i.title.toLowerCase().includes(manualQ) || i.id.toLowerCase().includes(manualQ));
-            }
-            
+            const q = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = parsedMaster.filter(i => i.title.toLowerCase().includes(q) || i.id.toLowerCase().includes(q));
             renderToolsTable(filtered);
         }
 
-        // Inisialisasi awal
-        window.onload = loadData;
+        // BUKA MODAL DETAIL TOKO DARI SHEET 2
+        function openDetail(itemId, title) {
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalId').innerText = "Item ID: " + itemId;
+            
+            const tbody = document.getElementById('modalTable');
+            tbody.innerHTML = '';
+            
+            let matchedRows = [];
+            if(detailIdColIndex !== -1 && detailHeaders.length > 0) {
+                matchedRows = detailRows.filter(r => r[detailIdColIndex] && r[detailIdColIndex].toString().trim() === itemId.toString());
+            }
+
+            const btnExport = document.getElementById('btnExportDetail');
+            
+            if(matchedRows.length === 0) {
+                tbody.innerHTML = '<tr><td class="p-6 text-center text-gray-500"><i class="fas fa-exclamation-circle text-2xl mb-2 block"></i>Data stok per toko untuk item ini tidak ditemukan di Sheet 2.</td></tr>';
+                btnExport.style.display = 'none';
+            } else {
+                btnExport.style.display = 'inline-block';
+                
+                // Buat Header Dinamis (Tergantung struktur Sheet 2)
+                let html = '<thead class="bg-blue-50"><tr>';
+                detailHeaders.forEach(h => html += `<th class="px-4 py-3 border-b text-blue-900 uppercase text-xs tracking-wide">${h}</th>`);
+                html += '</tr></thead><tbody class="divide-y">';
+                
+                // Buat Baris Dinamis
+                matchedRows.forEach(r => {
+                    html += '<tr class="hover:bg-gray-50">';
+                    for(let c=0; c<detailHeaders.length; c++) {
+                        html += `<td class="px-4 py-2">${r[c] !== undefined ? r[c] : '-'}</td>`;
+                    }
+                    html += '</tr>';
+                });
+                html += '</tbody>';
+                tbody.innerHTML = html;
+                
+                // Setting fungsi Export Khusus Item
+                btnExport.onclick = () => exportItemOnly(title, matchedRows);
+            }
+            document.getElementById('itemModal').classList.remove('hidden');
+        }
+
+        function closeModal() { document.getElementById('itemModal').classList.add('hidden'); }
+
+        // 5. EXPORT KHUSUS ITEM / PER TOKO
+        function exportItemOnly(title, matchedRows) {
+            const wsData = [detailHeaders, ...matchedRows];
+            const ws = XLSX.utils.aoa_to_sheet(wsData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Stok Toko");
+            
+            const safeFileName = title.replace(/[^a-z0-9]/gi, '_').substring(0, 30);
+            XLSX.writeFile(wb, `Stok_Toko_${safeFileName}.xlsx`);
+        }
+
+        // 6. EXPORT ALL (FORMAT ASLI KEMBALI)
+        function downloadAllSheets() {
+            if(!fullWorkbook) return;
+            XLSX.writeFile(fullWorkbook, `Spreadsheet_Asli_Download.xlsx`);
+        }
     </script>
 </body>
 </html>
