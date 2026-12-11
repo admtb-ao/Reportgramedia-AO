@@ -322,7 +322,11 @@
                 <p id="current-date" class="text-textDim text-xs md:text-sm mt-0.5 md:mt-1"></p>
             </div>
             
-            <div class="glass-panel px-3 py-2 md:px-4 rounded-full flex items-center gap-2 md:gap-4 border border-white/10">
+            <div class="flex items-center gap-2">
+                <button id="archive-2026-btn" onclick="openArchive2026()" class="h-[38px] w-[100px] md:h-[42px] md:w-[110px] shrink-0 rounded-full glass-panel border border-white/10 flex items-center justify-center gap-2 text-gray-300 hover:text-accent hover:border-accent/40 transition text-[10px] md:text-xs font-semibold whitespace-nowrap" title="Buka Arsip 2026">
+                    <i class="fa-solid fa-box-archive text-amber-400"></i><span>Arsip 2026</span>
+                </button>
+                <div class="glass-panel px-3 py-2 md:px-4 rounded-full flex items-center gap-2 md:gap-4 border border-white/10">
                 <div class="hidden sm:flex items-center gap-2 text-gray-300 text-xs xl:text-sm">
                     <i class="fa-solid fa-cloud-sun text-amber-400"></i> <span>28°C</span>
                 </div>
@@ -332,6 +336,7 @@
                 </div>
                 <div class="hidden sm:block w-1 h-1 rounded-full bg-gray-400/50"></div>
                 <div id="current-time" class="font-bold text-white tracking-wide text-xs xl:text-sm">09:43</div>
+                </div>
             </div>
         </header>
 
@@ -376,6 +381,28 @@
                                 </div>
                             </div>
                         </div>
+                    </div>
+                </div>
+
+                <!-- LAYER ARSIP 2026 -->
+                <div id="view-archive-2026" class="view-layer flex flex-col bg-white">
+                    <div class="px-4 md:px-6 py-3 md:py-4 flex justify-between items-center bg-panel border-b border-white/10 shrink-0 gap-2">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-8 h-8 md:w-10 md:h-10 rounded-lg md:rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
+                                <i class="fa-solid fa-box-archive text-base md:text-lg"></i>
+                            </div>
+                            <div class="truncate">
+                                <h2 class="text-base md:text-lg font-bold text-white leading-tight truncate">ARSIP 2026</h2>
+                                <p class="text-[10px] md:text-xs text-textDim truncate">Daftar arsip spreadsheet tahun 2026</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2 shrink-0">
+                            <button onclick="refreshIframe('archive-2026-iframe', this)" class="px-3 py-2 md:px-4 rounded-lg md:rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 text-white font-medium text-sm transition flex items-center justify-center gap-2"><i class="fa-solid fa-arrows-rotate transition-transform duration-500"></i><span class="hidden sm:inline">Refresh</span></button>
+                            <a href="./ARSIP%202026/index.html" target="_blank" rel="noopener noreferrer" class="px-3 py-2 md:px-4 rounded-lg md:rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 text-white font-medium text-sm transition flex items-center gap-2"><i class="fa-solid fa-arrow-up-right-from-square"></i><span class="hidden sm:inline">Tab Baru</span></a>
+                        </div>
+                    </div>
+                    <div class="flex-1 w-full relative min-h-0">
+                        <iframe id="archive-2026-iframe" src="./ARSIP%202026/index.html" title="Arsip 2026" loading="lazy" class="absolute inset-0 w-full h-full border-none"></iframe>
                     </div>
                 </div>
 
@@ -1908,6 +1935,8 @@
         }
 
         function resetAllActiveStates() {
+            const archiveButton = document.getElementById('archive-2026-btn');
+            if (archiveButton) archiveButton.classList.remove('active-menu');
             for(let i = 1; i <= 11; i++) {
                 const leftBtn = document.getElementById('left-btn-' + i);
                 const rightBtn = document.getElementById('right-btn-' + i);
@@ -1917,6 +1946,14 @@
             const homeBtn = document.getElementById('left-home');
             homeBtn.classList.remove('bg-white/10', 'text-white');
             homeBtn.classList.add('text-gray-400');
+        }
+
+        function openArchive2026() {
+            resetAllActiveStates();
+            document.getElementById('right-panel').classList.add('hidden-panel');
+            document.querySelectorAll('.view-layer').forEach(layer => layer.classList.remove('active'));
+            document.getElementById('view-archive-2026').classList.add('active');
+            document.getElementById('archive-2026-btn').classList.add('active-menu');
         }
 
         function openMenu(index) {
