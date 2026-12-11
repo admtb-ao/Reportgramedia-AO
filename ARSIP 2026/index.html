@@ -62,12 +62,6 @@
       letter-spacing: -0.02em;
     }
 
-    .title-group p {
-      font-size: 12.5px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
     .header-actions {
       display: flex;
       align-items: center;
@@ -540,7 +534,6 @@
   <header class="topbar">
     <div class="title-group">
       <h1>Arsip Gramedia 2026</h1>
-      <p id="currentDate">Memuat tanggal...</p>
     </div>
     <div class="header-actions">
       <div class="status-pill">
@@ -631,12 +624,6 @@
     const emptyStateEl = document.getElementById('emptyState');
     const btnRefreshEl = document.getElementById('btnRefresh');
 
-    function updateDateDisplay() {
-      const now = new Date();
-      const options = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' };
-      document.getElementById('currentDate').textContent = now.toLocaleDateString('id-ID', options);
-    }
-
     function countFilesInNode(node) {
       let total = node.files ? node.files.length : 0;
       if (node.folders) {
@@ -690,7 +677,6 @@
       const matchedFolders = [];
       (node.folders || []).forEach(sub => {
         if (sub.name.toLowerCase().includes(keyword)) {
-          // Jika nama folder cocok, tampilkan seluruh isinya
           matchedFolders.push(sub);
         } else {
           const filteredSub = filterTree(sub, keyword);
@@ -722,7 +708,6 @@
     }
 
     function renderNodeContents(node, container, forceOpen) {
-      // Render subfolder terlebih dahulu
       (node.folders || []).forEach(folder => {
         const totalInside = countFilesInNode(folder);
         const isOpen = forceOpen || openFolders.has(folder.id);
@@ -769,7 +754,6 @@
         container.appendChild(groupEl);
       });
 
-      // Render file di dalam folder ini
       (node.files || []).forEach(file => {
         const isPdf = file.type === 'pdf';
         const btn = document.createElement('button');
@@ -842,7 +826,6 @@
       }[m]));
     }
 
-    updateDateDisplay();
     fetchFiles();
   </script>
 </body>
