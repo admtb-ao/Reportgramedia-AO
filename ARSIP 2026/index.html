@@ -16,6 +16,11 @@
       --primary: #109668;
       --primary-hover: #0c7a54;
       --primary-soft: #e3f5ee;
+      --pdf-color: #dc2626;
+      --pdf-hover: #b91c1c;
+      --pdf-soft: #fee2e2;
+      --folder-color: #d97706;
+      --folder-soft: #fef3c7;
       --text-main: #1e293b;
       --text-muted: #64748b;
       --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
@@ -93,7 +98,7 @@
     /* Main Workspace */
     .workspace {
       display: grid;
-      grid-template-columns: 330px 1fr;
+      grid-template-columns: 345px 1fr;
       gap: 16px;
       flex: 1;
       min-height: 0;
@@ -182,7 +187,7 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       padding-right: 4px;
     }
 
@@ -195,13 +200,98 @@
       border-radius: 999px;
     }
 
+    /* Folder Accordion */
+    .folder-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .folder-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+      transition: all 0.15s;
+    }
+
+    .folder-toggle:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+
+    .folder-chevron {
+      width: 14px;
+      height: 14px;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .folder-group.open > .folder-toggle .folder-chevron {
+      transform: rotate(90deg);
+    }
+
+    .folder-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--folder-soft);
+      color: var(--folder-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .folder-title {
+      flex: 1;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .folder-count {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: #e2e8f0;
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .folder-children {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding-left: 14px;
+      margin-left: 10px;
+      border-left: 1.5px dashed #cbd5e1;
+      padding-top: 2px;
+      padding-bottom: 2px;
+    }
+
+    .folder-group.open > .folder-children {
+      display: flex;
+    }
+
+    /* File Item */
     .file-item {
       text-align: left;
       width: 100%;
       background: var(--surface-soft);
       border: 1px solid transparent;
       border-radius: var(--radius-md);
-      padding: 11px 12px;
+      padding: 10px 11px;
       cursor: pointer;
       transition: all 0.15s ease;
       font-family: inherit;
@@ -220,6 +310,11 @@
       border-color: #9edcc5;
     }
 
+    .file-item.pdf.active {
+      background: var(--pdf-soft);
+      border-color: #fca5a5;
+    }
+
     .file-icon {
       flex-shrink: 0;
       width: 28px;
@@ -233,8 +328,18 @@
       margin-top: 1px;
     }
 
+    .file-item.pdf .file-icon {
+      background: var(--pdf-soft);
+      color: var(--pdf-color);
+    }
+
     .file-item.active .file-icon {
       background: var(--primary);
+      color: #ffffff;
+    }
+
+    .file-item.pdf.active .file-icon {
+      background: var(--pdf-color);
       color: #ffffff;
     }
 
@@ -244,7 +349,7 @@
     }
 
     .file-name {
-      font-size: 13px;
+      font-size: 12.8px;
       font-weight: 600;
       color: var(--text-main);
       line-height: 1.35;
@@ -253,6 +358,10 @@
 
     .file-item.active .file-name {
       color: #065f46;
+    }
+
+    .file-item.pdf.active .file-name {
+      color: #991b1b;
     }
 
     .file-date {
@@ -292,7 +401,7 @@
       flex: 1;
     }
 
-    .badge-sheet {
+    .badge-doc {
       background: var(--primary-soft);
       color: var(--primary);
       font-size: 11px;
@@ -300,6 +409,11 @@
       padding: 4px 8px;
       border-radius: 6px;
       flex-shrink: 0;
+    }
+
+    .badge-doc.pdf {
+      background: var(--pdf-soft);
+      color: var(--pdf-color);
     }
 
     .active-doc-title {
@@ -352,6 +466,15 @@
       background: var(--primary-hover);
     }
 
+    .btn-primary.pdf {
+      background: var(--pdf-color);
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25);
+    }
+
+    .btn-primary.pdf:hover {
+      background: var(--pdf-hover);
+    }
+
     .btn.disabled {
       opacity: 0.45;
       pointer-events: none;
@@ -395,7 +518,6 @@
       line-height: 1.5;
     }
 
-    /* Responsive untuk layar kecil / iframe sempit */
     @media (max-width: 820px) {
       body {
         height: auto;
@@ -405,7 +527,7 @@
         grid-template-columns: 1fr;
       }
       .sidebar {
-        max-height: 280px;
+        max-height: 320px;
       }
       .iframe-container {
         height: 540px;
@@ -423,13 +545,13 @@
     <div class="header-actions">
       <div class="status-pill">
         <span class="status-dot"></span>
-        <span id="fileCounter">0 Spreadsheet</span>
+        <span id="fileCounter">0 Dokumen</span>
       </div>
     </div>
   </header>
 
   <main class="workspace">
-    <!-- Panel Kiri: Daftar Spreadsheet -->
+    <!-- Panel Kiri: Folder & Daftar File -->
     <aside class="sidebar">
       <div class="sidebar-header">
         <h2>Daftar Arsip</h2>
@@ -445,7 +567,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
         </svg>
-        <input type="text" id="searchInput" placeholder="Cari nama spreadsheet..." />
+        <input type="text" id="searchInput" placeholder="Cari spreadsheet, PDF, atau folder..." />
       </div>
 
       <div class="file-list" id="fileList">
@@ -455,12 +577,12 @@
       </div>
     </aside>
 
-    <!-- Panel Kanan: Preview Spreadsheet & Tombol Download -->
+    <!-- Panel Kanan: Preview Dokumen & Tombol Download -->
     <section class="viewer-panel">
       <div class="viewer-toolbar">
         <div class="active-doc-info">
-          <span class="badge-sheet" id="activeBadge">SHEET</span>
-          <div class="active-doc-title" id="activeTitle">Pilih spreadsheet di sebelah kiri</div>
+          <span class="badge-doc" id="activeBadge">DOKUMEN</span>
+          <div class="active-doc-title" id="activeTitle">Pilih file di sebelah kiri</div>
         </div>
         <div class="toolbar-buttons">
           <a id="btnOpenNewTab" href="#" target="_blank" rel="noopener" class="btn btn-outline disabled">
@@ -473,7 +595,7 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
             </svg>
-            Download Excel (.xlsx)
+            <span id="btnDownloadText">Download</span>
           </a>
         </div>
       </div>
@@ -481,9 +603,9 @@
       <div class="iframe-container">
         <div class="empty-state" id="emptyState">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9" x2="9" y2="21"/>
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
           </svg>
-          <p>Klik salah satu file spreadsheet pada daftar di sebelah kiri untuk menampilkan pratinjau dan mengunduh file.</p>
+          <p>Klik salah satu file spreadsheet atau PDF pada daftar di sebelah kiri untuk menampilkan pratinjau dan mengunduh file.</p>
         </div>
         <iframe id="sheetFrame" style="display: none;"></iframe>
       </div>
@@ -493,8 +615,9 @@
   <script>
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwMfU19VQfjE50j_4X4pfowiNzCqYliEyxKcvr0uTVFiiAAUwIQIGsw0OswSfTY6d05Tg/exec';
 
-    let allFiles = [];
+    let rootTree = { folders: [], files: [] };
     let selectedId = null;
+    let openFolders = new Set();
 
     const fileListEl = document.getElementById('fileList');
     const searchInputEl = document.getElementById('searchInput');
@@ -502,6 +625,7 @@
     const activeTitleEl = document.getElementById('activeTitle');
     const activeBadgeEl = document.getElementById('activeBadge');
     const btnDownloadEl = document.getElementById('btnDownload');
+    const btnDownloadTextEl = document.getElementById('btnDownloadText');
     const btnOpenNewTabEl = document.getElementById('btnOpenNewTab');
     const sheetFrameEl = document.getElementById('sheetFrame');
     const emptyStateEl = document.getElementById('emptyState');
@@ -513,64 +637,183 @@
       document.getElementById('currentDate').textContent = now.toLocaleDateString('id-ID', options);
     }
 
+    function countFilesInNode(node) {
+      let total = node.files ? node.files.length : 0;
+      if (node.folders) {
+        node.folders.forEach(f => { total += countFilesInNode(f); });
+      }
+      return total;
+    }
+
+    function findFirstFile(node) {
+      if (node.files && node.files.length > 0) return node.files[0];
+      if (node.folders) {
+        for (const f of node.folders) {
+          const found = findFirstFile(f);
+          if (found) return found;
+        }
+      }
+      return null;
+    }
+
     async function fetchFiles() {
-      fileListEl.innerHTML = `<div style="text-align:center; padding: 24px 8px; font-size: 13px; color: #64748b;">Memuat daftar file...</div>`;
+      fileListEl.innerHTML = `<div style="text-align:center; padding: 24px 8px; font-size: 13px; color: #64748b;">Memuat folder dan file...</div>`;
       try {
         const response = await fetch(APPS_SCRIPT_URL);
-        const data = await response.json();
+        const res = await response.json();
 
-        if (data.status === 'success') {
-          allFiles = data.files;
-          fileCounterEl.textContent = `${allFiles.length} Spreadsheet`;
-          renderList(allFiles);
+        if (res.status === 'success') {
+          rootTree = res.data || { folders: [], files: [] };
+          const totalDocs = countFilesInNode(rootTree);
+          fileCounterEl.textContent = `${totalDocs} Dokumen`;
+          renderTree();
 
-          if (allFiles.length > 0 && !selectedId) {
-            selectFile(allFiles[0]);
+          if (!selectedId) {
+            const first = findFirstFile(rootTree);
+            if (first) selectFile(first);
           }
         } else {
-          throw new Error(data.message || 'Gagal membaca folder Drive');
+          throw new Error(res.message || 'Gagal membaca folder Drive');
         }
       } catch (err) {
         fileListEl.innerHTML = `<div style="text-align:center; padding: 20px 10px; font-size: 12.5px; color: #dc2626;">Gagal memuat data.<br><small>${err.message}</small></div>`;
       }
     }
 
-    function renderList(files) {
-      if (files.length === 0) {
-        fileListEl.innerHTML = `<div style="text-align:center; padding: 24px 8px; font-size: 13px; color: #64748b;">Tidak ada spreadsheet ditemukan.</div>`;
+    function filterTree(node, keyword) {
+      if (!keyword) return node;
+
+      const matchedFiles = (node.files || []).filter(f =>
+        f.name.toLowerCase().includes(keyword)
+      );
+
+      const matchedFolders = [];
+      (node.folders || []).forEach(sub => {
+        if (sub.name.toLowerCase().includes(keyword)) {
+          // Jika nama folder cocok, tampilkan seluruh isinya
+          matchedFolders.push(sub);
+        } else {
+          const filteredSub = filterTree(sub, keyword);
+          if (filteredSub.files.length > 0 || filteredSub.folders.length > 0) {
+            matchedFolders.push(filteredSub);
+          }
+        }
+      });
+
+      return {
+        id: node.id,
+        name: node.name,
+        folders: matchedFolders,
+        files: matchedFiles
+      };
+    }
+
+    function renderTree() {
+      const keyword = searchInputEl.value.trim().toLowerCase();
+      const treeToRender = filterTree(rootTree, keyword);
+
+      fileListEl.innerHTML = '';
+      if (treeToRender.folders.length === 0 && treeToRender.files.length === 0) {
+        fileListEl.innerHTML = `<div style="text-align:center; padding: 24px 8px; font-size: 13px; color: #64748b;">Tidak ada dokumen atau folder ditemukan.</div>`;
         return;
       }
 
-      fileListEl.innerHTML = '';
-      files.forEach(file => {
-        const btn = document.createElement('button');
-        btn.className = `file-item ${file.id === selectedId ? 'active' : ''}`;
-        btn.innerHTML = `
-          <div class="file-icon">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 9v12"/>
+      renderNodeContents(treeToRender, fileListEl, Boolean(keyword));
+    }
+
+    function renderNodeContents(node, container, forceOpen) {
+      // Render subfolder terlebih dahulu
+      (node.folders || []).forEach(folder => {
+        const totalInside = countFilesInNode(folder);
+        const isOpen = forceOpen || openFolders.has(folder.id);
+
+        const groupEl = document.createElement('div');
+        groupEl.className = `folder-group ${isOpen ? 'open' : ''}`;
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.className = 'folder-toggle';
+        toggleBtn.innerHTML = `
+          <svg class="folder-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+          <div class="folder-icon">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
             </svg>
           </div>
+          <span class="folder-title">${escapeHtml(folder.name)}</span>
+          <span class="folder-count">${totalInside}</span>
+        `;
+
+        toggleBtn.addEventListener('click', () => {
+          if (openFolders.has(folder.id)) {
+            openFolders.delete(folder.id);
+            groupEl.classList.remove('open');
+          } else {
+            openFolders.add(folder.id);
+            groupEl.classList.add('open');
+          }
+        });
+
+        const childrenEl = document.createElement('div');
+        childrenEl.className = 'folder-children';
+
+        if (folder.folders.length === 0 && folder.files.length === 0) {
+          childrenEl.innerHTML = `<div style="font-size: 11.5px; color: #94a3b8; padding: 6px 8px;">Folder kosong</div>`;
+        } else {
+          renderNodeContents(folder, childrenEl, forceOpen);
+        }
+
+        groupEl.appendChild(toggleBtn);
+        groupEl.appendChild(childrenEl);
+        container.appendChild(groupEl);
+      });
+
+      // Render file di dalam folder ini
+      (node.files || []).forEach(file => {
+        const isPdf = file.type === 'pdf';
+        const btn = document.createElement('button');
+        btn.className = `file-item ${isPdf ? 'pdf' : ''} ${file.id === selectedId ? 'active' : ''}`;
+
+        const iconSvg = isPdf
+          ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`
+          : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 9v12"/></svg>`;
+
+        btn.innerHTML = `
+          <div class="file-icon">${iconSvg}</div>
           <div class="file-meta">
             <div class="file-name">${escapeHtml(file.name)}</div>
             <div class="file-date">Update: ${file.updatedAt}</div>
           </div>
         `;
         btn.addEventListener('click', () => selectFile(file));
-        fileListEl.appendChild(btn);
+        container.appendChild(btn);
       });
     }
 
     function selectFile(file) {
       selectedId = file.id;
       activeTitleEl.textContent = file.name;
-      activeBadgeEl.textContent = file.type === 'gsheet' ? 'GOOGLE SHEETS' : 'EXCEL';
+
+      const isPdf = file.type === 'pdf';
+      activeBadgeEl.classList.toggle('pdf', isPdf);
+      btnDownloadEl.classList.toggle('pdf', isPdf);
 
       if (file.type === 'gsheet') {
+        activeBadgeEl.textContent = 'GOOGLE SHEETS';
+        btnDownloadTextEl.textContent = 'Download Excel (.xlsx)';
         sheetFrameEl.src = `https://docs.google.com/spreadsheets/d/${file.id}/preview`;
         btnDownloadEl.href = `https://docs.google.com/spreadsheets/d/${file.id}/export?format=xlsx`;
         btnOpenNewTabEl.href = `https://docs.google.com/spreadsheets/d/${file.id}/edit`;
-      } else {
+      } else if (file.type === 'excel') {
+        activeBadgeEl.textContent = 'EXCEL';
+        btnDownloadTextEl.textContent = 'Download Excel (.xlsx)';
+        sheetFrameEl.src = `https://drive.google.com/file/d/${file.id}/preview`;
+        btnDownloadEl.href = `https://drive.google.com/uc?export=download&id=${file.id}`;
+        btnOpenNewTabEl.href = `https://drive.google.com/file/d/${file.id}/view`;
+      } else if (isPdf) {
+        activeBadgeEl.textContent = 'PDF';
+        btnDownloadTextEl.textContent = 'Download PDF';
         sheetFrameEl.src = `https://drive.google.com/file/d/${file.id}/preview`;
         btnDownloadEl.href = `https://drive.google.com/uc?export=download&id=${file.id}`;
         btnOpenNewTabEl.href = `https://drive.google.com/file/d/${file.id}/view`;
@@ -581,15 +824,11 @@
       btnDownloadEl.classList.remove('disabled');
       btnOpenNewTabEl.classList.remove('disabled');
 
-      const keyword = searchInputEl.value.toLowerCase();
-      const filtered = allFiles.filter(f => f.name.toLowerCase().includes(keyword));
-      renderList(filtered);
+      renderTree();
     }
 
-    searchInputEl.addEventListener('input', (e) => {
-      const keyword = e.target.value.toLowerCase();
-      const filtered = allFiles.filter(f => f.name.toLowerCase().includes(keyword));
-      renderList(filtered);
+    searchInputEl.addEventListener('input', () => {
+      renderTree();
     });
 
     btnRefreshEl.addEventListener('click', () => {
